@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Refeições</title>
+  <!-- Carrega a lib Supabase direto do CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="supabase.js"></script>
+</head>
+<body>
+  <h1>Registro de Refeições</h1>
+
+  <div>
+    <label>Data:</label>
+    <input type="date" id="data-selecionada" onchange="carregarRefeicoes()">
+  </div>
+  <hr>
+
+  <div>
+    <label>Café da Manhã:</label><br>
+    <input type="text" id="descricao-1" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <div>
+    <label>Lanche da manhã:</label><br>
+    <input type="text" id="descricao-2" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <div>
+    <label>Almoço:</label><br>
+    <input type="text" id="descricao-3" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <div>
+    <label>Lanche da tarde:</label><br>
+    <input type="text" id="descricao-4" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <div>
+    <label>Janta:</label><br>
+    <input type="text" id="descricao-5" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <div>
+    <label>Ceia:</label><br>
+    <input type="text" id="descricao-6" placeholder="Descrição">
+  </div>
+  <hr>
+
+  <button onclick="salvarTodas()">Salvar</button>
+
+  <script>
+  
+    // Define a data padrão como hoje
+    window.onload = () => {
+      const hoje = new Date().toISOString().split("T")[0];
+      document.getElementById("data-selecionada").value = hoje;
+      carregarRefeicoes();
+    };
+    
+	// carrega refeicoes de 1 a 6 para a data selecionada
+    async function carregarRefeicoes() {
+      const dataSelecionada = document.getElementById("data-selecionada").value;
+      for (let tipo = 1; tipo <= 6; tipo++) {
+        const meal = await getMeal(dataSelecionada, tipo);
+        document.getElementById(`descricao-${tipo}`).value = meal && meal.descricao ? meal.descricao : "";
+      }
+    }
+
+    async function salvarTodas() {
+      const dataSelecionada = document.getElementById("data-selecionada").value;
+      const refeicoes = [];
+      for (let tipo = 1; tipo <= 6; tipo++) {
+        const descricao = document.getElementById(`descricao-${tipo}`).value;
+        refeicoes.push({ data: dataSelecionada, tipo: tipo, descricao: descricao });
+      }
+      await updateMeals(refeicoes);
+    }
+  </script>
+</body>
+</html>
